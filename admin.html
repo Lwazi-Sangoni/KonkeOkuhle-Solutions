@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Operations Console</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{background:#F4F4F5}
+.a-login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,#0B0B0C,#1C1C1F);padding:20px}
+.a-top{background:#0B0B0C;color:#fff;position:sticky;top:0;z-index:20}
+.a-top .wrap{display:flex;align-items:center;gap:18px;height:62px;max-width:1400px}
+.a-top b{font-family:Sora,sans-serif;letter-spacing:-.3px}
+.a-top .sp{flex:1}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;color:#bbb;font:600 .9rem Inter,sans-serif;padding:8px 14px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:#FF7A1A;color:#141415}
+.a-wrap{max-width:1400px;margin:0 auto;padding:24px 22px 60px}
+.stats4{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.tools input{flex:1;min-width:200px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);font-size:.88rem}
+.tbl th{background:#141415;color:#fff;text-align:left;padding:11px 12px;font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.row{cursor:pointer}.tbl tr.row:hover td{background:#FFF7F0}
+.scroll{overflow-x:auto;border-radius:14px}
+.btn-s{padding:8px 15px;font-size:.82rem}
+.btn-danger{background:#b32424;color:#fff}.btn-danger:hover{background:#8f1b1b}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;overflow:auto;padding:30px 14px}
+.modal.open{display:block}
+.m-card{background:#fff;border-radius:18px;max-width:900px;margin:0 auto;padding:26px;position:relative}
+.m-card h3{font-size:1.3rem;margin-bottom:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+.m-sec{font-family:Sora,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:1.3px;color:var(--brand);margin:16px 0 8px}
+.m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.x{position:absolute;right:16px;top:12px;background:none;border:0;font-size:1.6rem;cursor:pointer;color:#666}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#141415;color:#fff;padding:12px 20px;border-radius:12px;z-index:99;display:none;font-size:.9rem}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;background:#f4f4f5;padding:8px 10px;border-radius:8px}
+@media(max-width:900px){.stats4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- Login -->
+<div class="a-login" id="loginView">
+  <div class="form-card" style="max-width:400px;width:100%">
+    <img src="/logo-k.png" alt="" style="width:56px;margin-bottom:10px">
+    <h3>Operations Console</h3>
+    <p class="intro">Authorised staff only. All access is logged.</p>
+    <div class="alert bad" id="lErr"></div>
+    <form id="lForm" autocomplete="off">
+      <div class="field"><label for="u">Username</label><input id="u" type="text" autocomplete="off" spellcheck="false" required></div>
+      <div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="off" required></div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<!-- Console -->
+<div id="appView" hidden>
+  <div class="a-top"><div class="wrap">
+    <img src="/logo-k.png" alt="" style="width:30px"><b>KonkeOkuhle Ops</b>
+    <div class="tabs"><button data-tab="orders" class="on">Orders</button><button data-tab="users">Customers</button><button data-tab="audit">Activity log</button><button data-tab="settings">Google sign-in</button></div>
+    <span class="sp"></span>
+    <button class="btn btn-ghost btn-s" id="pwBtn" type="button">Change password</button>
+    <button class="btn btn-accent btn-s" id="outBtn" type="button">Sign out</button>
+  </div></div>
+  <div class="a-wrap">
+    <div id="tab-orders">
+      <div class="stats4" id="stats"></div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search order no., customer, vehicle, city, driver…">
+        <select id="fStatus"></select>
+        <button class="btn btn-outline btn-s" id="csv" type="button">Export CSV</button>
+      </div>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Order</th><th>Status</th><th>Customer</th><th>Vehicle</th><th>Route</th><th>Km</th><th>Price</th><th>Progress</th><th>Ordered</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p id="none" class="hint" style="padding:20px;display:none">No orders match.</p>
+    </div>
+    <div id="tab-users" hidden><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Sign-in</th><th>Orders</th><th>Joined</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></div>
+    <div id="tab-settings" hidden>
+      <div class="form-card" style="max-width:720px;box-shadow:var(--shadow-sm)">
+        <h3>Google sign-in</h3>
+        <p class="intro" id="gStatus"></p>
+        <div class="alert bad" id="gErr"></div>
+        <ol style="margin:0 0 16px 18px;font-size:.9rem;line-height:1.8;color:var(--muted)">
+          <li>Open <b>console.cloud.google.com</b> → create a project → <b>APIs &amp; Services → OAuth consent screen</b> (External) → fill in app name &amp; your email → Save.</li>
+          <li><b>Credentials → Create credentials → OAuth client ID → Web application.</b></li>
+          <li>Under <b>Authorised redirect URIs</b> add exactly this address:<div class="mono" id="gRedirect" style="margin-top:6px"></div></li>
+          <li>Copy the <b>Client ID</b> and <b>Client secret</b> Google shows you into the boxes below and press Save.</li>
+        </ol>
+        <div class="field"><label>Client ID</label><input id="gId" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off"></div>
+        <div class="field"><label>Client secret</label><input id="gSecret" type="password" placeholder="Leave blank to keep the saved secret" autocomplete="new-password"></div>
+        <p class="hint">Your direct Google sign-in link: <span class="mono" id="gDirect"></span></p>
+        <div class="m-actions"><button class="btn btn-primary" id="gSave" type="button">Save Google settings</button></div>
+      </div>
+    </div>
+    <div id="tab-audit" hidden><div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody id="arows"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- Order editor -->
+<div class="modal" id="modal"><div class="m-card">
+  <button class="x" id="mClose" type="button" aria-label="Close">×</button>
+  <h3 id="mTitle"></h3><div id="mSub" class="hint"></div>
+  <div class="alert bad" id="mErr"></div>
+  <form id="mForm">
+    <div class="m-sec">Status &amp; pricing</div>
+    <div class="g3">
+      <div class="field"><label>Status</label><select id="f_status"></select></div>
+      <div class="field"><label>Quoted price (R)</label><input id="f_price" type="number" min="0" step="1"></div>
+      <div class="field"><label>Collection date</label><input id="f_collectionDate" type="date"></div>
+    </div>
+    <div class="m-sec">Customer</div>
+    <div class="g3">
+      <div class="field"><label>Name</label><input id="f_customerName"></div>
+      <div class="field"><label>Phone</label><input id="f_customerPhone"></div>
+      <div class="field"><label>Email (account)</label><input id="f_email" disabled></div>
+    </div>
+    <div class="m-sec">Vehicle &amp; service</div>
+    <div class="g3">
+      <div class="field"><label>Service</label><select id="f_service"></select></div>
+      <div class="field"><label>Vehicle</label><input id="f_vehicleDescription"></div>
+      <div class="field"><label>Registration</label><input id="f_vehicleReg"></div>
+      <div class="field"><label>No. of vehicles</label><input id="f_vehicleCount" type="number" min="1"></div>
+      <div class="field"><label>Condition</label><select id="f_runner"><option value="1">Runs and drives</option><option value="0">Non-runner</option></select></div>
+    </div>
+    <div class="m-sec">Route</div>
+    <div class="g2">
+      <div class="field"><label>Collection city</label><select id="f_fromCity"></select></div>
+      <div class="field"><label>Delivery city</label><select id="f_toCity"></select></div>
+      <div class="field"><label>Collection address</label><input id="f_fromAddress"></div>
+      <div class="field"><label>Delivery address</label><input id="f_toAddress"></div>
+    </div>
+    <div class="m-sec">Shipping &amp; driver</div>
+    <div class="g3">
+      <div class="field"><label>Shipped at</label><input id="f_shippedAt" type="datetime-local"></div>
+      <div class="field"><label>Expected arrival (ETA)</label><input id="f_etaAt" type="datetime-local"></div>
+      <div class="field"><label>Truck registration</label><input id="f_truckReg"></div>
+      <div class="field"><label>Driver name</label><input id="f_driverName"></div>
+      <div class="field"><label>Driver phone</label><input id="f_driverPhone"></div>
+    </div>
+    <div class="m-sec">Live location</div>
+    <div class="g3">
+      <div class="field"><label>Latitude</label><input id="f_lat" type="number" step="any" placeholder="-26.2041"></div>
+      <div class="field"><label>Longitude</label><input id="f_lng" type="number" step="any" placeholder="28.0473"></div>
+      <div class="field"><label>Last position</label><input id="f_last" disabled></div>
+    </div>
+    <div class="hint" style="margin-bottom:6px">Easiest way to get live GPS: send the driver this link and ask them to tap “Start sharing”. Or type coordinates above to set the position manually.</div>
+    <div class="mono" id="driverLink"></div>
+    <div class="m-actions" style="margin-top:8px"><button class="btn btn-outline btn-s" id="copyLink" type="button">Copy driver link</button></div>
+    <div class="m-sec">Timeline &amp; notes</div>
+    <div class="g2">
+      <div class="field"><label>Add update to timeline</label><input id="f_note" placeholder="e.g. Passed Harrismith, on schedule"></div>
+      <div class="field"><label>Show to customer?</label><select id="f_noteVisible"><option value="1">Yes — customer can see it</option><option value="0">No — internal only</option></select></div>
+    </div>
+    <div class="field"><label>Internal notes (never shown to customer)</label><textarea id="f_adminNotes"></textarea></div>
+    <div class="field"><label>Customer's notes</label><textarea id="f_notes" disabled></textarea></div>
+    <ul class="timeline" id="mTimeline" style="margin-top:12px"></ul>
+    <div class="m-actions">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <button class="btn btn-outline" id="mCancel" type="button">Close</button>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn btn-danger btn-s" id="mDelete" type="button">Delete order</button>
+    </div>
+  </form>
+</div></div>
+
+<!-- Password modal -->
+<div class="modal" id="pwModal"><div class="m-card" style="max-width:440px">
+  <button class="x" id="pwClose" type="button" aria-label="Close">×</button>
+  <h3>Change admin password</h3><p class="hint">14+ characters with upper, lower, number and symbol.</p>
+  <div class="alert bad" id="pwErr"></div>
+  <form id="pwForm" autocomplete="off">
+    <div class="field"><label>Current password</label><input id="pw0" type="password" autocomplete="off"></div>
+    <div class="field"><label>New password</label><input id="pw1" type="password" autocomplete="new-password"></div>
+    <button class="btn btn-primary" type="submit">Update password</button>
+  </form>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="__ADMIN_PATH__/app.js"></script>
+</body>
+</html>

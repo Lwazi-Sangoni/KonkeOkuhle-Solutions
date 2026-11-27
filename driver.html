@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Driver location sharing | KonkeOkuhle Solutions</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="background:#0B0B0C;min-height:100vh;display:grid;place-items:center;padding:20px">
+<div class="form-card" style="max-width:420px;width:100%;text-align:center">
+  <img src="logo-k.png" alt="" style="width:64px;margin:0 auto 10px">
+  <h3>Driver live location</h3>
+  <p class="intro" id="info">Checking your link…</p>
+  <div class="alert bad" id="err"></div>
+  <div class="kpi" style="margin:14px 0;text-align:left"><small>Status</small><b id="st">Not sharing</b></div>
+  <button class="btn btn-primary" id="go" type="button" disabled>Start sharing my location</button>
+  <p class="hint" style="margin-top:12px">Keep this page open while driving. Your position is sent every few seconds so the customer can follow the vehicle. Stop sharing when you have delivered.</p>
+</div>
+<script src="driver.js"></script>
+</body>
+</html>

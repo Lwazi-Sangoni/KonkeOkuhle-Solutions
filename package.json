@@ -1,0 +1,10 @@
+{
+  "name": "konkeokuhle-solutions",
+  "version": "2.0.0",
+  "description": "KonkeOkuhle Solutions — vehicle transport website with accounts, live tracking and admin portal",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "admin:new": "node scripts/new-admin.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
